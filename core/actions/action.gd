@@ -60,6 +60,35 @@ func release() -> bool:
 	return true
 
 
+## Returns what a save file needs, at any step. The skill must be its own file, and the
+## source and target need a [Persistent] node to be found again.
+func to_save_data() -> Dictionary:
+	if skill.resource_path.is_empty() or "::" in skill.resource_path:
+		push_error("The skill '%s' must be saved as its own file." % skill.display_name)
+	return {
+		"skill": ResourceUID.path_to_uid(skill.resource_path),
+		"source": SaveManager.get_reference(source),
+		"target": SaveManager.get_reference(target),
+		"aim": aim,
+		"is_released": is_released,
+		"attacker_stats": attacker_stats,
+	}
+
+
+## Creates the action again. Call it from [code]load_state()[/code]. Returns null if the
+## skill no longer exists.
+static func from_save_data(data: Dictionary) -> Action:
+	var saved_skill: Skill = load(data.skill) if ResourceLoader.exists(data.skill) else null
+	if saved_skill == null:
+		push_warning("A saved action was dropped because its skill no longer exists.")
+		return null
+	var action := create(saved_skill, SaveManager.find_reference(data.source),
+			SaveManager.find_reference(data.target), data.aim)
+	action.is_released = data.is_released
+	action.attacker_stats.assign(data.attacker_stats)
+	return action
+
+
 ## Applies the effects to [param hit_target], or to the chosen target if it is null.
 ## Call it once for each target hit. Returns false if there was nothing with stats to hit.
 func impact(hit_target: Object = null) -> bool:

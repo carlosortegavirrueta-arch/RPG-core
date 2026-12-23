@@ -8,6 +8,8 @@ extends Node
 
 ## Emitted when a change begins, before the screen is covered.
 signal scene_change_started(scene_path: String)
+## Emitted while the screen is covered, just before the old scene is removed.
+signal scene_closing(scene: Node)
 ## Emitted when the new scene is in the tree, while the screen is still covered.
 signal scene_changed(scene: Node)
 ## Emitted when the screen is fully visible again and input is accepted.
@@ -78,6 +80,7 @@ func _finish_loading(scene_path: String) -> PackedScene:
 
 func _swap_current_scene(new_scene: Node) -> void:
 	if is_instance_valid(_current_scene):
+		scene_closing.emit(_current_scene)
 		_root.scene_container.remove_child(_current_scene)
 		_current_scene.queue_free()
 	_current_scene = new_scene
