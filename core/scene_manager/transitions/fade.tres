@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="TransitionData" format=3 uid="uid://def6jbadslnj"]
+
+[ext_resource type="Script" path="res://core/scene_manager/transition_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

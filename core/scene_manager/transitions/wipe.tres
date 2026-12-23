@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TransitionData" format=3 uid="uid://cklwyby0auym"]
+
+[ext_resource type="Script" path="res://core/scene_manager/transition_data.gd" id="1"]
+
+[sub_resource type="Gradient" id="Gradient_wipe"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_wipe"]
+gradient = SubResource("Gradient_wipe")
+width = 256
+height = 4
+
+[resource]
+script = ExtResource("1")
+pattern = SubResource("GradientTexture2D_wipe")

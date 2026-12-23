@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://b4n6l72fiyai"]
+
+[ext_resource type="Script" path="res://core/scene_manager/scene_root.gd" id="1"]
+[ext_resource type="Resource" uid="uid://def6jbadslnj" path="res://core/scene_manager/transitions/fade.tres" id="2"]
+[ext_resource type="Script" path="res://core/scene_manager/transition_overlay.gd" id="3"]
+[ext_resource type="Shader" path="res://core/scene_manager/transition_overlay.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_overlay"]
+shader = ExtResource("4")
+
+[node name="SceneRoot" type="Node"]
+process_mode = 3
+script = ExtResource("1")
+default_transition = ExtResource("2")
+
+[node name="SceneContainer" type="Node" parent="."]
+process_mode = 1
+
+[node name="TransitionLayer" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="TransitionOverlay" type="ColorRect" parent="TransitionLayer"]
+material = SubResource("ShaderMaterial_overlay")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("3")

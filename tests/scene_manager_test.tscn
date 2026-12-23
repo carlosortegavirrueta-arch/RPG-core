@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bhn0km341w4o"]
+
+[ext_resource type="Script" path="res://tests/scene_manager_test.gd" id="1"]
+
+[node name="SceneManagerTest" type="Node"]
+script = ExtResource("1")

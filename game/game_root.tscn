@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://d8dc8avv5p36"]
+
+[ext_resource type="PackedScene" uid="uid://b4n6l72fiyai" path="res://core/scene_manager/scene_root.tscn" id="1"]
+
+[node name="GameRoot" instance=ExtResource("1")]
+first_scene = "res://game/main_menu/main_menu.tscn"
