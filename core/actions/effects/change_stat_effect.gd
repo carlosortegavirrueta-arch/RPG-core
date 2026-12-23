@@ -3,7 +3,7 @@ extends SkillEffect
 ## Reduces or restores a current stat. Covers damage, healing, draining stamina and so on.
 ##
 ## This only holds the skill's own numbers. How the target resists, such as defense, is
-## decided by the stat's [member StatDefinition.change_rule], which every skill shares.
+## decided by the stat's own class, in [method CurrentStat.get_loss], for every skill.
 ## Targets without the stat are not affected.
 
 enum Direction { REDUCE, RESTORE }

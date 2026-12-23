@@ -15,17 +15,18 @@ var definition: StatDefinition
 var value := 0.0
 var modifiers: Array[StatModifier] = []
 
-# The only number that is saved: the base value, or the current value of a current stat.
-var _stored := 0.0
-var _last_max := INF
+## The only number that is saved: the typed value of a [BaseStat], or the current value of
+## a [CurrentStat]. Used by stat classes. Elsewhere, use the functions of [StatSheet].
+var stored := 0.0
+## The maximum when a [CurrentStat] was last updated.
+var last_max := INF
 
 
 func _init(p_definition: StatDefinition) -> void:
 	definition = p_definition
 
 
-func _announce_change(previous: float, cause: StatChangeCause) -> void:
-	var new_value := value
+func _announce_change(previous: float, new_value: float, cause: StatChangeCause) -> void:
 	changed.emit(new_value)
 	if new_value > previous:
 		increased.emit(new_value - previous, cause)

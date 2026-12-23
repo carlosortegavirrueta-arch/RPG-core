@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="StatDefinition" format=3 uid="uid://dc2vloqsrjld0"]
+[gd_resource type="Resource" script_class="BaseStat" format=3 uid="uid://dc2vloqsrjld0"]
 
-[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="1_oh2gn"]
+[ext_resource type="Script" path="res://core/stats/base_stat.gd" id="1"]
 
 [resource]
-script = ExtResource("1_oh2gn")
+script = ExtResource("1")
 id = &"weapon_damage"
 display_name = "Weapon damage"

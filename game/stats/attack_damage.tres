@@ -1,20 +1,8 @@
-[gd_resource type="Resource" script_class="StatDefinition" format=3 uid="uid://dcxtd8u4y1755"]
+[gd_resource type="Resource" script_class="AttackDamageStat" format=3 uid="uid://dcxtd8u4y1755"]
 
-[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="1_dk3th"]
-[ext_resource type="Resource" uid="uid://bub4qtbmyhay" path="res://game/stats/strength.tres" id="2_0cfgh"]
-[ext_resource type="Resource" uid="uid://dc2vloqsrjld0" path="res://game/stats/weapon_damage.tres" id="3_ualfu"]
-[ext_resource type="Script" path="res://core/stats/formulas/sum_formula.gd" id="4_imwv4"]
-
-[sub_resource type="Resource" id="Resource_vmwt4"]
-script = ExtResource("4_imwv4")
-multipliers = Dictionary[ExtResource("1_dk3th"), float]({
-ExtResource("2_0cfgh"): 1.0,
-ExtResource("3_ualfu"): 1.0
-})
+[ext_resource type="Script" path="res://game/stats/attack_damage_stat.gd" id="1"]
 
 [resource]
-script = ExtResource("1_dk3th")
+script = ExtResource("1")
 id = &"attack_damage"
 display_name = "Attack damage"
-kind = 1
-formula = SubResource("Resource_vmwt4")

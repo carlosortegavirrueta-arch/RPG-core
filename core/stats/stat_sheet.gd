@@ -11,8 +11,10 @@ signal stat_changed(id: StringName, value: float)
 
 var _modules: Array[StatModule] = []
 var _stats: Dictionary[StringName, Stat] = {}
-# Every stat comes after the ones it depends on.
-var _ordered: Array[Stat] = []
+# Used while recalculating: the stats left to do, and the ones being worked on.
+var _outdated: Dictionary[StringName, Stat] = {}
+var _updating: Array[StringName] = []
+var _reported: Dictionary[String, bool] = {}
 
 
 ## Returns the sheet of a character, or null if it has no stats.
@@ -29,9 +31,6 @@ func _init(modules: Array[StatModule], starting_values: Dictionary[StringName, f
 			if definition:
 				_add_stat(definition, starting_values)
 
-	var visiting: Array[StringName] = []
-	for id in _stats:
-		_add_in_order(id, visiting)
 	_refresh(StatChangeCause.new())
 
 
@@ -46,7 +45,8 @@ func get_stat_ids() -> Array[StringName]:
 ## Returns the stat itself, to connect to its signals.
 func get_stat(id: StringName) -> Stat:
 	if not _stats.has(id):
-		push_error("This character has no stat called '%s'." % id)
+		_report_once("This character has no stat called '%s'%s." % [
+				id, ", needed by '%s'" % _updating.back() if _updating else ""])
 		return null
 	return _stats[id]
 
@@ -54,13 +54,16 @@ func get_stat(id: StringName) -> Stat:
 ## Returns the value with modifiers, such as 120 max health while a +20 buff is active.
 func get_value(id: StringName) -> float:
 	var stat := get_stat(id)
-	return stat.value if stat else 0.0
+	if stat == null:
+		return 0.0
+	_update(id)
+	return stat.value
 
 
 ## Returns the value without modifiers, such as the 100 max health in the character sheet.
 func get_base(id: StringName) -> float:
 	var stat := get_stat(id)
-	return _get_unmodified(stat) if stat else 0.0
+	return stat.definition.get_base(self) if stat else 0.0
 
 
 ## Permanently changes a base stat, for example when leveling up.
@@ -68,33 +71,34 @@ func set_base(id: StringName, value: float) -> void:
 	var stat := get_stat(id)
 	if stat == null:
 		return
-	if stat.definition.kind != StatDefinition.Kind.BASE:
+	if stat.definition is not BaseStat:
 		push_error("'%s' is not a base stat, so its base can't be set." % id)
 		return
-	stat._stored = value
+	stat.stored = value
 	_refresh(StatChangeCause.new())
 
 
 ## Adds to a current stat, or subtracts if [param amount] is negative. The stat's
-## [member StatDefinition.change_rule] decides how much of it gets through.
+## [method CurrentStat.get_loss] or [method CurrentStat.get_gain] decides how much of it
+## gets through.
 ## Returns the change that was applied, within the limits.
 func change(id: StringName, amount: float, cause: StatChangeCause = null) -> float:
 	var stat := get_stat(id)
 	if stat == null:
 		return 0.0
-	if stat.definition.kind != StatDefinition.Kind.CURRENT:
+	var definition := stat.definition as CurrentStat
+	if definition == null:
 		push_error("'%s' is not a current stat. Use set_base() or add_modifier()." % id)
 		return 0.0
 	if cause == null:
 		cause = StatChangeCause.new()
-	var rule := stat.definition.change_rule
-	if rule and amount < 0.0:
-		amount = -maxf(rule.get_loss(-amount, self, cause), 0.0)
-	elif rule and amount > 0.0:
-		amount = maxf(rule.get_gain(amount, self, cause), 0.0)
+	if amount < 0.0:
+		amount = -maxf(definition.get_loss(-amount, self, cause), 0.0)
+	elif amount > 0.0:
+		amount = maxf(definition.get_gain(amount, self, cause), 0.0)
 	var previous := stat.value
-	stat._stored = clampf(previous + amount, stat.definition.min_value, _get_max(stat))
-	var applied := stat._stored - previous
+	stat.stored = clampf(previous + amount, definition.min_value, definition.get_max(self))
+	var applied := stat.stored - previous
 	_refresh(cause)
 	return applied
 
@@ -106,7 +110,7 @@ func add_modifier(id: StringName, operation: StatModifier.Operation, value: floa
 	var stat := get_stat(id)
 	if stat == null:
 		return
-	if stat.definition.kind == StatDefinition.Kind.CURRENT:
+	if stat.definition is CurrentStat:
 		push_error("'%s' is a current stat, so it can't have modifiers. Use change()." % id)
 		return
 	if replace:
@@ -117,7 +121,7 @@ func add_modifier(id: StringName, operation: StatModifier.Operation, value: floa
 
 ## Removes everything [param source] added, or only what it added to the stat [param id].
 func remove_modifiers(source: StringName, id: StringName = &"") -> void:
-	for stat in _ordered:
+	for stat: Stat in _stats.values():
 		if id.is_empty() or stat.definition.id == id:
 			_drop_modifiers(stat, source)
 	_refresh(StatChangeCause.new())
@@ -144,8 +148,8 @@ func to_save_data() -> Dictionary:
 	var modifiers := []
 	for id in _stats:
 		var stat := _stats[id]
-		if stat.definition.kind != StatDefinition.Kind.CALCULATED:
-			values[String(id)] = stat._stored
+		if stat.definition is not CalculatedStat:
+			values[String(id)] = stat.stored
 		for modifier in stat.modifiers:
 			modifiers.append({
 				"stat": String(id),
@@ -159,12 +163,12 @@ func to_save_data() -> Dictionary:
 ## Restores [method to_save_data]. Stats that no longer exist are skipped, and stats
 ## added to the game after the save keep their starting value.
 func load_save_data(data: Dictionary) -> void:
-	for stat in _ordered:
+	for stat: Stat in _stats.values():
 		stat.modifiers = []
-		stat._last_max = INF # The saved value already includes any rise of the maximum.
+		stat.last_max = INF # The saved value already includes any rise of the maximum.
 	for id: String in data.values:
 		if has_stat(id):
-			_stats[StringName(id)]._stored = data.values[id]
+			_stats[StringName(id)].stored = data.values[id]
 	for saved: Dictionary in data.modifiers:
 		if has_stat(saved.stat):
 			_stats[StringName(saved.stat)].modifiers.append(StatModifier.new(
@@ -187,97 +191,47 @@ func _add_stat(definition: StatDefinition, starting_values: Dictionary[StringNam
 			push_error("Two different stats use the ID '%s'. Only the first is used." % id)
 		return
 	var stat := Stat.new(definition)
-	stat._stored = definition.default_value
-	if definition.kind == StatDefinition.Kind.BASE:
-		stat._stored = starting_values.get(id, definition.default_value)
-	elif definition.kind == StatDefinition.Kind.CURRENT and definition.starts_full \
-			and definition.max_stat:
-		stat._stored = INF # Lowered to the maximum by the first refresh.
+	if definition is BaseStat:
+		stat.stored = starting_values.get(id, definition.default_value)
+	elif definition is CurrentStat:
+		# INF is lowered to the maximum by the first refresh.
+		stat.stored = INF if definition.starts_full and definition.max_stat \
+				else definition.default_value
 	_stats[id] = stat
-
-
-func _add_in_order(id: StringName, visiting: Array[StringName]) -> void:
-	var stat := _stats[id]
-	if stat in _ordered:
-		return
-	visiting.append(id)
-	for needed in _get_dependencies(stat.definition):
-		if not _stats.has(needed):
-			push_error("'%s' needs the stat '%s', which this character doesn't have." % [id, needed])
-		elif needed in visiting:
-			push_error("These stats depend on each other in a loop: %s." % " > ".join(
-					visiting.slice(visiting.find(needed)) + [needed]))
-		else:
-			_add_in_order(needed, visiting)
-	visiting.pop_back()
-	_ordered.append(stat)
-
-
-func _get_dependencies(definition: StatDefinition) -> Array[StringName]:
-	var ids: Array[StringName] = []
-	if definition.kind == StatDefinition.Kind.CALCULATED:
-		if definition.formula:
-			for needed in definition.formula.get_needed_stats():
-				ids.append(needed.id)
-		else:
-			push_error("The calculated stat '%s' has no formula." % definition.id)
-	elif definition.kind == StatDefinition.Kind.CURRENT and definition.max_stat:
-		ids.append(definition.max_stat.id)
-	return ids
 
 
 # Recalculates everything first and emits signals last, so listeners never see
 # a half-updated character.
 func _refresh(cause: StatChangeCause) -> void:
-	var changed_stats: Array[Stat] = []
-	var previous_values: Array[float] = []
-	for stat in _ordered:
-		var previous := stat.value
-		stat.value = _calculate(stat)
-		if stat.value != previous:
-			changed_stats.append(stat)
-			previous_values.append(previous)
-	for i in changed_stats.size():
-		changed_stats[i]._announce_change(previous_values[i], cause)
-		stat_changed.emit(changed_stats[i].definition.id, changed_stats[i].value)
+	var previous_values := get_snapshot()
+	_outdated.assign(_stats)
+	for id in _stats:
+		_update(id)
+	# Listeners may change stats again, so this uses the values of this change only.
+	var new_values := get_snapshot()
+	for id in _stats:
+		if new_values[id] != previous_values[id]:
+			_stats[id]._announce_change(previous_values[id], new_values[id], cause)
+			stat_changed.emit(id, new_values[id])
 
 
-func _calculate(stat: Stat) -> float:
-	var definition := stat.definition
-	if definition.kind == StatDefinition.Kind.CURRENT:
-		var maximum := _get_max(stat)
-		if definition.when_max_rises == StatDefinition.WhenMaxRises.RISE_TOO \
-				and maximum > stat._last_max:
-			stat._stored += maximum - stat._last_max
-		stat._last_max = maximum
-		stat._stored = clampf(stat._stored, definition.min_value, maximum)
-		return stat._stored
-
-	var added := 0.0
-	var multiplier := 1.0
-	for modifier in stat.modifiers:
-		if modifier.operation == StatModifier.Operation.ADD:
-			added += modifier.value
-		else:
-			multiplier *= modifier.value
-	return clampf((_get_unmodified(stat) + added) * multiplier,
-			definition.min_value, definition.max_value)
+# A formula that reads another outdated stat updates that one first, through get_value().
+func _update(id: StringName) -> void:
+	if not _outdated.has(id):
+		return
+	if id in _updating:
+		_report_once("These stats depend on each other in a loop: %s." % " > ".join(
+				_updating.slice(_updating.find(id)) + [id]))
+		_stats[id].value = 0.0
+		return
+	_updating.append(id)
+	var value := _stats[id].definition.get_value(self)
+	_updating.pop_back()
+	_stats[id].value = value
+	_outdated.erase(id)
 
 
-func _get_unmodified(stat: Stat) -> float:
-	if stat.definition.kind != StatDefinition.Kind.CALCULATED:
-		return stat._stored
-	var formula := stat.definition.formula
-	if formula == null:
-		return 0.0
-	# A missing stat was already reported when the sheet was created.
-	var values: Dictionary[StringName, float] = {}
-	for needed in formula.get_needed_stats():
-		values[needed.id] = _stats[needed.id].value if _stats.has(needed.id) else 0.0
-	return formula.calculate(values)
-
-
-func _get_max(stat: Stat) -> float:
-	var max_stat := stat.definition.max_stat
-	return _stats[max_stat.id].value if max_stat and _stats.has(max_stat.id) \
-			else stat.definition.max_value
+func _report_once(message: String) -> void:
+	if not _reported.has(message):
+		_reported[message] = true
+		push_error(message)

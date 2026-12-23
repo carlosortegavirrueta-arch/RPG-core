@@ -24,12 +24,25 @@ class Fighter extends RefCounted:
 
 
 ## Halves every loss and quarters every gain, as a game with its own rule might.
-class HalfRule extends StatRule:
+class HalfHealthStat extends CurrentStat:
 	func get_loss(amount: float, _stats: StatSheet, _cause: StatChangeCause) -> float:
 		return amount / 2.0
 
 	func get_gain(amount: float, _stats: StatSheet, _cause: StatChangeCause) -> float:
 		return amount / 4.0
+
+
+class StrengthBonusStat extends BaseStat:
+	func get_base(stats: StatSheet) -> float:
+		return super(stats) + stats.get_value(Stats.STRENGTH) * 2.0
+
+
+class CopyStat extends CalculatedStat:
+	var copied_id: StringName
+
+	func get_base(stats: StatSheet) -> float:
+		return stats.get_value(copied_id) + 1.0 if stats.has_stat(copied_id) \
+				else stats.get_value(copied_id)
 
 
 func _ready() -> void:
@@ -40,7 +53,7 @@ func _ready() -> void:
 	_test_signals()
 	_test_modules()
 	_test_formulas()
-	_test_change_rules()
+	_test_health_rules()
 	_test_saving()
 	_test_action_steps()
 	_test_locked_stats()
@@ -103,11 +116,11 @@ func _test_max_health() -> void:
 	hero.remove_modifiers(&"buff")
 	_check(hero.get_value(Stats.HEALTH) == 100.0, "health is lowered to a reduced maximum")
 
-	var maximum := _make_stat(&"max_shield", StatDefinition.Kind.BASE)
+	var maximum := _make_stat(BaseStat.new(), &"max_shield")
 	maximum.default_value = 100.0
-	var shield := _make_stat(&"shield", StatDefinition.Kind.CURRENT)
+	var shield := _make_stat(CurrentStat.new(), &"shield")
 	shield.max_stat = maximum
-	shield.when_max_rises = StatDefinition.WhenMaxRises.RISE_TOO
+	shield.when_max_rises = CurrentStat.WhenMaxRises.RISE_TOO
 	var sheet := _make_sheet([maximum, shield])
 	sheet.change(&"shield", -30.0)
 	sheet.add_modifier(&"max_shield", ADD, 20.0, &"buff")
@@ -128,13 +141,25 @@ func _test_signals() -> void:
 			"signals give the real amount and cause, and depleted is sent once")
 
 
+	# Lowering max health also lowers health. The reaction changes health again.
+	var other := HERO.create_stat_sheet()
+	var losses := []
+	other.get_stat(Stats.MAX_HEALTH).reduced.connect(
+			func(_amount: float, _cause: StatChangeCause) -> void: other.change(Stats.HEALTH, -5.0))
+	other.get_stat(Stats.HEALTH).reduced.connect(
+			func(amount: float, _cause: StatChangeCause) -> void: losses.append(amount))
+	other.set_base(Stats.MAX_HEALTH, 80.0)
+	losses.sort()
+	_check(losses == [5.0, 20.0], "a change made by a reaction is announced once")
+
+
 func _test_modules() -> void:
 	var hero := HERO.create_stat_sheet()
 	hero.change(Stats.STAMINA, -40.0)
 	hero.advance(2.0)
 	_check(hero.get_value(Stats.STAMINA) == 26.0, "stamina is refilled as time passes")
 
-	var defense := _make_stat(&"defense", StatDefinition.Kind.BASE)
+	var defense := _make_stat(BaseStat.new(), &"defense")
 	var first := StatModule.new()
 	first.stats = [defense]
 	var second := StatModule.new()
@@ -144,44 +169,48 @@ func _test_modules() -> void:
 
 
 func _test_formulas() -> void:
-	var power := _make_stat(&"power", StatDefinition.Kind.BASE)
-	power.default_value = 9.0
-	var half := _make_stat(&"half", StatDefinition.Kind.CALCULATED)
-	half.formula = _make_sum({power: 0.5}, 2.0)
-	_check(_make_sheet([half, power]).get_value(&"half") == 6.5,
-			"a formula works whatever the order of the stats")
+	var strength: StatDefinition = load("res://game/stats/strength.tres")
+	var bonus := _make_stat(StrengthBonusStat.new(), &"bonus")
+	bonus.default_value = 100.0
+	var sheet := _make_sheet([bonus, strength])
+	_check(sheet.get_value(&"bonus") == 120.0,
+			"a stat can add a formula to its typed number, in any order of stats")
+	sheet.set_base(Stats.STRENGTH, 11.0)
+	_check(sheet.get_value(&"bonus") == 122.0, "a formula follows the stats it reads")
 
-	var first := _make_stat(&"first", StatDefinition.Kind.CALCULATED)
-	var second := _make_stat(&"second", StatDefinition.Kind.CALCULATED)
-	first.formula = _make_sum({second: 1.0}, 1.0)
-	second.formula = _make_sum({first: 1.0}, 1.0)
-	print("The next error, about a loop, is expected:")
+	var first := _make_stat(CopyStat.new(), &"first")
+	var second := _make_stat(CopyStat.new(), &"second")
+	first.copied_id = &"second"
+	second.copied_id = &"first"
+	print("The next two errors, about a loop and a missing stat, are expected:")
 	_check(_make_sheet([first, second]).has_stat(&"first"), "a loop is reported and doesn't freeze")
+	first.copied_id = &"nothing"
+	_check(_make_sheet([first]).get_value(&"first") == 0.0, "a formula's missing stat counts as 0")
 
 
-func _test_change_rules() -> void:
+func _test_health_rules() -> void:
 	var enemy := ENEMY.create_stat_sheet()
 	enemy.change(Stats.HEALTH, -10.0)
 	_check(enemy.get_value(Stats.HEALTH) == 90.0, "changes that aren't hits ignore defense")
 	enemy.change(Stats.HEALTH, -10.0, StatChangeCause.new(true))
 	_check(enemy.get_value(Stats.HEALTH) == 85.0, "a hit without a skill, such as a trap, meets defense")
 	enemy.change(Stats.HEALTH, -2.0, StatChangeCause.new(true))
-	_check(enemy.get_value(Stats.HEALTH) == 84.0, "a hit always does the rule's minimum")
+	_check(enemy.get_value(Stats.HEALTH) == 84.0, "a hit always does the minimum")
 
-	# Changing the one rule on health changes both skills.
-	var health: StatDefinition = load("res://game/stats/health.tres")
-	var original := health.change_rule
-	health.change_rule = HalfRule.new()
+	# The same skills against a health class with other rules.
+	var health := _make_stat(HalfHealthStat.new(), Stats.HEALTH)
+	health.starts_full = false
+	health.default_value = 100.0
 	var hero := Fighter.new(HERO)
-	var target := Fighter.new(ENEMY)
+	var target := Fighter.new(CRATE)
+	target.stats = _make_sheet([health])
 	for skill: Skill in [STRIKE, FIREBALL]:
 		var action := Action.create(skill, hero, target)
 		action.release()
 		action.impact()
-	_check(target.stats.get_value(Stats.HEALTH) == 75.0, "one custom rule changes every skill")
+	_check(target.stats.get_value(Stats.HEALTH) == 75.0, "one health class decides for every skill")
 	target.stats.change(Stats.HEALTH, 20.0)
-	_check(target.stats.get_value(Stats.HEALTH) == 80.0, "a custom rule can also change healing")
-	health.change_rule = original
+	_check(target.stats.get_value(Stats.HEALTH) == 80.0, "a health class can also change healing")
 
 
 func _test_saving() -> void:
@@ -296,18 +325,9 @@ func _test_scene() -> void:
 	scene.queue_free()
 
 
-func _make_stat(id: StringName, kind: StatDefinition.Kind) -> StatDefinition:
-	var stat := StatDefinition.new()
+func _make_stat(stat: StatDefinition, id: StringName) -> StatDefinition:
 	stat.id = id
-	stat.kind = kind
 	return stat
-
-
-func _make_sum(multipliers: Dictionary[StatDefinition, float], flat_amount: float) -> SumFormula:
-	var formula := SumFormula.new()
-	formula.multipliers = multipliers
-	formula.flat_amount = flat_amount
-	return formula
 
 
 func _make_sheet(stats: Array[StatDefinition]) -> StatSheet:

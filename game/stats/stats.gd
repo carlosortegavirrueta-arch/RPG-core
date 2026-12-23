@@ -2,7 +2,7 @@ class_name Stats
 extends Object
 ## The ID of every stat in this game, so a typo in code shows up as an error.
 ##
-## When you create a [StatDefinition] in this folder, add its ID here too.
+## When you create a stat resource in this folder, add its ID here too.
 
 const MAX_HEALTH := &"max_health"
 const HEALTH := &"health"

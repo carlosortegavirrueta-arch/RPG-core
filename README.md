@@ -35,12 +35,12 @@ Create a `TransitionData` resource and set its durations and color. For a shaped
 
 | Piece | What it is |
 |---|---|
-| `StatDefinition` | One stat, as a resource. It is **base** (typed in), **calculated** (a formula) or **current** (goes up and down within a maximum, like health). |
+| `StatDefinition` | One stat, as a resource. Its class says how it works: see [Formulas](#formulas). |
 | `StatModule` | A reusable group of stats, such as everything needed to have health. |
 | `CharacterData` | The character sheet: its modules and its own starting numbers. Crates and other breakable objects use it too. |
 | `StatSheet` | The live values of one character. |
 
-**Add a stat:** create a `StatDefinition` in `game/stats/`, add its ID to `game/stats/stats.gd`, and put it in a module.
+**Add a stat:** create a `BaseStat` or `CurrentStat` resource in `game/stats/`, add its ID to `game/stats/stats.gd`, and put it in a module.
 
 **Add a character:** create a `CharacterData` and drag modules into it. A field appears for each base stat.
 
@@ -55,24 +55,33 @@ stats.remove_modifiers(&"war_cry")
 stats.get_stat(Stats.HEALTH).reduced.connect(_on_health_reduced)  # (amount, cause)
 ```
 
-### Formulas and rules
+### Formulas
 
-Both are resources attached to the stat, so changing one changes it everywhere.
+Every stat inherits the same functions from `StatDefinition`. A stat that needs its own formula is a class that overrides one of them.
 
-- **`Formula`** on a calculated stat says where its value comes from. `attack_damage` uses a `SumFormula`: strength x 1 + weapon damage x 1.
-- **`Change Rule`** on a current stat decides how much of each change gets through. `health` uses a `DefenseRule`, which subtracts defense from hits. Every skill, trap or potion that changes health goes through it.
+| Class | For | Override |
+|---|---|---|
+| `BaseStat` | A number typed in the character sheet, such as strength | `get_base()`, to add a formula to the typed number |
+| `CalculatedStat` | A formula only, such as attack damage | `get_base()` |
+| `CurrentStat` | Goes up and down within a maximum, such as health | `get_loss()` and `get_gain()`, to decide how much of a change gets through |
 
-To write your own, extend `StatFormula` or `StatRule` in `game/` and choose it in the stat's Inspector:
+This game's own formulas are in `game/stats/`. Changing one changes everything that uses that stat:
+
+- `attack_damage_stat.gd`: strength + weapon damage.
+- `health_stat.gd`: defense is subtracted from hits. Every skill, trap or potion that changes health goes through it.
+
+For example, to make max health grow with strength:
 
 ```gdscript
-class_name ArmorRule
-extends StatRule
+@tool
+class_name MaxHealthStat
+extends BaseStat
 
-func get_loss(amount: float, stats: StatSheet, cause: StatChangeCause) -> float:
-	if not cause.is_hit:
-		return amount
-	return amount * 100.0 / (100.0 + stats.get_value(Stats.DEFENSE))
+func get_base(stats: StatSheet) -> float:
+	return super(stats) + stats.get_value(Stats.STRENGTH) * 5.0
 ```
+
+Then create a resource of that class. To convert an existing stat, change the `Script` of its resource in the Inspector, then fill in its fields again, because Godot clears them. Start each stat script with `@tool`, as its parents do.
 
 Raising max health leaves current health unchanged. To raise both, set `When Max Rises` in `game/stats/health.tres`.
 
@@ -80,7 +89,7 @@ Call `stats.advance()` to let time pass for regeneration: with `delta` every fra
 
 ## Skills and actions
 
-A `Skill` is a resource with costs and a list of effects. An effect only holds the skill's own numbers, such as 1.5 x attack damage. The target's stat decides the rest with its rule. Extend `SkillEffect` to create new kinds.
+A `Skill` is a resource with costs and a list of effects. An effect only holds the skill's own numbers, such as 1.5 x attack damage. The target's health class decides the rest. Extend `SkillEffect` to create new kinds.
 
 Using a skill creates an `Action`, which has three steps:
 

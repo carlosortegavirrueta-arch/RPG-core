@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="StatDefinition" format=3 uid="uid://cmprq0384cdd6"]
+[gd_resource type="Resource" script_class="BaseStat" format=3 uid="uid://cmprq0384cdd6"]
 
-[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="1_vjjkm"]
+[ext_resource type="Script" path="res://core/stats/base_stat.gd" id="1"]
 
 [resource]
-script = ExtResource("1_vjjkm")
+script = ExtResource("1")
+default_value = 50.0
 id = &"max_stamina"
 display_name = "Max stamina"
-default_value = 50.0

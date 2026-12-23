@@ -59,18 +59,18 @@ func _property_get_revert(property: StringName) -> Variant:
 	return stat.default_value if stat else null
 
 
-func _find_field_stat(property: StringName) -> StatDefinition:
+func _find_field_stat(property: StringName) -> BaseStat:
 	if not property.begins_with(_FIELD_PREFIX):
 		return null
 	return _get_base_stats().get(StringName(property.trim_prefix(_FIELD_PREFIX)))
 
 
-func _get_base_stats() -> Dictionary[StringName, StatDefinition]:
-	var stats: Dictionary[StringName, StatDefinition] = {}
+func _get_base_stats() -> Dictionary[StringName, BaseStat]:
+	var stats: Dictionary[StringName, BaseStat] = {}
 	for module in modules:
 		if module == null:
 			continue
 		for stat in module.stats:
-			if stat and stat.kind == StatDefinition.Kind.BASE and not stats.has(stat.id):
+			if stat is BaseStat and not stats.has(stat.id):
 				stats[stat.id] = stat
 	return stats

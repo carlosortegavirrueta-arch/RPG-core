@@ -104,8 +104,8 @@ func _describe(actor: ActionTestActor, ids: Array[StringName]) -> String:
 	for id in ids:
 		var stat := actor.stats.get_stat(id)
 		var line := "%s: %d" % [stat.definition.display_name, stat.value]
-		if stat.definition.kind == StatDefinition.Kind.CURRENT:
-			line += " / %d" % actor.stats.get_value(stat.definition.max_stat.id)
+		if stat.definition is CurrentStat:
+			line += " / %d" % stat.definition.get_max(actor.stats)
 		elif stat.value != actor.stats.get_base(id):
 			line += " (base %d)" % actor.stats.get_base(id)
 		lines.append(line)

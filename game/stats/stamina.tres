@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="StatDefinition" format=3 uid="uid://dv5ywt2xreej7"]
+[gd_resource type="Resource" script_class="CurrentStat" format=3 uid="uid://dv5ywt2xreej7"]
 
-[ext_resource type="Resource" uid="uid://cmprq0384cdd6" path="res://game/stats/max_stamina.tres" id="1_xssga"]
-[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="2_8wh5c"]
+[ext_resource type="Script" path="res://core/stats/current_stat.gd" id="1"]
+[ext_resource type="Resource" uid="uid://cmprq0384cdd6" path="res://game/stats/max_stamina.tres" id="2"]
 
 [resource]
-script = ExtResource("2_8wh5c")
+script = ExtResource("1")
+max_stat = ExtResource("2")
 id = &"stamina"
 display_name = "Stamina"
-kind = 2
-max_stat = ExtResource("1_xssga")
