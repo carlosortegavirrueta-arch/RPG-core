@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://coj2bkebisgke"]
+
+[ext_resource type="Script" path="res://core/stats/stat_module.gd" id="1_02eqy"]
+[ext_resource type="Resource" uid="uid://4msutqg5m1o2" path="res://game/stats/modules/health_module.tres" id="2_oqgqo"]
+[ext_resource type="Resource" uid="uid://djehqof8kxt0b" path="res://game/stats/modules/attack_module.tres" id="3_gnfe8"]
+[ext_resource type="Script" path="res://core/stats/character_data.gd" id="4_j5x6b"]
+
+[resource]
+script = ExtResource("4_j5x6b")
+display_name = "Enemy"
+modules = Array[ExtResource("1_02eqy")]([ExtResource("2_oqgqo"), ExtResource("3_gnfe8")])
+_starting_values = Dictionary[StringName, float]({
+&"defense": 5.0
+})

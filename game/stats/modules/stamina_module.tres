@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RegenerationModule" format=3 uid="uid://hvu6wlwnmg0t"]
+
+[ext_resource type="Resource" uid="uid://nr88ipikp0bm" path="res://game/stats/stamina_regeneration.tres" id="1_lhbe4"]
+[ext_resource type="Resource" uid="uid://dv5ywt2xreej7" path="res://game/stats/stamina.tres" id="2_kucob"]
+[ext_resource type="Script" path="res://core/stats/regeneration_module.gd" id="3_hn1gi"]
+[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="4_khpuq"]
+[ext_resource type="Resource" uid="uid://cmprq0384cdd6" path="res://game/stats/max_stamina.tres" id="5_yupes"]
+
+[resource]
+script = ExtResource("3_hn1gi")
+refilled_stat = ExtResource("2_kucob")
+rate_stat = ExtResource("1_lhbe4")
+stats = Array[ExtResource("4_khpuq")]([ExtResource("5_yupes"), ExtResource("2_kucob"), ExtResource("1_lhbe4")])

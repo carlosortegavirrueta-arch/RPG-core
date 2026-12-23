@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StatDefinition" format=3 uid="uid://ddhdwvqu0ie87"]
+
+[ext_resource type="Resource" uid="uid://cf6i14xaguxuf" path="res://game/stats/defense.tres" id="1_o4k2q"]
+[ext_resource type="Resource" uid="uid://dtcabxdb64k2d" path="res://game/stats/max_health.tres" id="1_x3ebv"]
+[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="2_3wd8f"]
+[ext_resource type="Script" path="res://core/stats/rules/defense_rule.gd" id="2_xvr3j"]
+
+[sub_resource type="Resource" id="Resource_6w7is"]
+script = ExtResource("2_xvr3j")
+defense_stat = ExtResource("1_o4k2q")
+
+[resource]
+script = ExtResource("2_3wd8f")
+id = &"health"
+display_name = "Health"
+kind = 2
+max_stat = ExtResource("1_x3ebv")
+change_rule = SubResource("Resource_6w7is")

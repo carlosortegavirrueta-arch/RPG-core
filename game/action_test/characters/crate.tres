@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://cohx1blxqi6pj"]
+
+[ext_resource type="Script" path="res://core/stats/stat_module.gd" id="1_ansfk"]
+[ext_resource type="Resource" uid="uid://4msutqg5m1o2" path="res://game/stats/modules/health_module.tres" id="2_ge41e"]
+[ext_resource type="Script" path="res://core/stats/character_data.gd" id="3_x1w2r"]
+
+[resource]
+script = ExtResource("3_x1w2r")
+display_name = "Crate"
+modules = Array[ExtResource("1_ansfk")]([ExtResource("2_ge41e")])
+_starting_values = Dictionary[StringName, float]({
+&"max_health": 50.0
+})

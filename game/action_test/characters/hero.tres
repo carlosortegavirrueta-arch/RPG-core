@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bjgtoud4stimq"]
+
+[ext_resource type="Script" path="res://core/stats/stat_module.gd" id="1_q4aov"]
+[ext_resource type="Resource" uid="uid://4msutqg5m1o2" path="res://game/stats/modules/health_module.tres" id="2_y5h4l"]
+[ext_resource type="Resource" uid="uid://hvu6wlwnmg0t" path="res://game/stats/modules/stamina_module.tres" id="3_muiuw"]
+[ext_resource type="Resource" uid="uid://djehqof8kxt0b" path="res://game/stats/modules/attack_module.tres" id="4_v15mt"]
+[ext_resource type="Script" path="res://core/stats/character_data.gd" id="5_jm01e"]
+
+[resource]
+script = ExtResource("5_jm01e")
+display_name = "Hero"
+modules = Array[ExtResource("1_q4aov")]([ExtResource("2_y5h4l"), ExtResource("3_muiuw"), ExtResource("4_v15mt")])
+_starting_values = Dictionary[StringName, float]({
+&"weapon_damage": 10.0
+})

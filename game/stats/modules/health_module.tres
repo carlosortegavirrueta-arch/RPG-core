@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatModule" format=3 uid="uid://4msutqg5m1o2"]
+
+[ext_resource type="Script" path="res://core/stats/stat_module.gd" id="1_ap50b"]
+[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="2_7a5as"]
+[ext_resource type="Resource" uid="uid://dtcabxdb64k2d" path="res://game/stats/max_health.tres" id="3_qffxn"]
+[ext_resource type="Resource" uid="uid://ddhdwvqu0ie87" path="res://game/stats/health.tres" id="4_hu8xp"]
+[ext_resource type="Resource" uid="uid://cf6i14xaguxuf" path="res://game/stats/defense.tres" id="5_1srru"]
+
+[resource]
+script = ExtResource("1_ap50b")
+stats = Array[ExtResource("2_7a5as")]([ExtResource("3_qffxn"), ExtResource("4_hu8xp"), ExtResource("5_1srru")])

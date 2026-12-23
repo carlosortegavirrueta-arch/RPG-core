@@ -13,6 +13,7 @@ grow_vertical = 2
 script = ExtResource("1")
 battle_scene = "res://game/battle/battle_manager.tscn"
 battle_transition = ExtResource("2")
+action_test_scene = "res://game/action_test/action_test.tscn"
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -48,6 +49,13 @@ custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Start battle"
+
+[node name="ActionTestButton" type="Button" parent="Center/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Stats and actions test"
 
 [node name="QuitButton" type="Button" parent="Center/Menu"]
 unique_name_in_owner = true

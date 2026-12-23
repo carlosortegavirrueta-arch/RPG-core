@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatModule" format=3 uid="uid://djehqof8kxt0b"]
+
+[ext_resource type="Script" path="res://core/stats/stat_module.gd" id="1_gnrnr"]
+[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="2_31gy6"]
+[ext_resource type="Resource" uid="uid://bub4qtbmyhay" path="res://game/stats/strength.tres" id="3_6x2r1"]
+[ext_resource type="Resource" uid="uid://dc2vloqsrjld0" path="res://game/stats/weapon_damage.tres" id="4_i24oi"]
+[ext_resource type="Resource" uid="uid://dcxtd8u4y1755" path="res://game/stats/attack_damage.tres" id="5_10p3j"]
+
+[resource]
+script = ExtResource("1_gnrnr")
+stats = Array[ExtResource("2_31gy6")]([ExtResource("3_6x2r1"), ExtResource("4_i24oi"), ExtResource("5_10p3j")])
