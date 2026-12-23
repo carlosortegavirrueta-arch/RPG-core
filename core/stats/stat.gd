@@ -28,6 +28,8 @@ func _init(p_definition: StatDefinition) -> void:
 
 func _announce_change(previous: float, new_value: float, cause: StatChangeCause) -> void:
 	changed.emit(new_value)
+	if cause == null:
+		return
 	if new_value > previous:
 		increased.emit(new_value - previous, cause)
 		return

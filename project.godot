@@ -14,6 +14,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 SceneManager="*res://core/scene_manager/scene_manager.gd"
+SaveManager="*res://core/saving/save_manager.gd"
 
 [display]
 

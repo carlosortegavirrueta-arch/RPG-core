@@ -162,6 +162,9 @@ func to_save_data() -> Dictionary:
 
 ## Restores [method to_save_data]. Stats that no longer exist are skipped, and stats
 ## added to the game after the save keep their starting value.
+##
+## Only [signal stat_changed] and [signal Stat.changed] are emitted, so loading a dead
+## enemy doesn't kill it again.
 func load_save_data(data: Dictionary) -> void:
 	for stat: Stat in _stats.values():
 		stat.modifiers = []
@@ -173,7 +176,7 @@ func load_save_data(data: Dictionary) -> void:
 		if has_stat(saved.stat):
 			_stats[StringName(saved.stat)].modifiers.append(StatModifier.new(
 					int(saved.operation) as StatModifier.Operation, saved.value, saved.source))
-	_refresh(StatChangeCause.new())
+	_refresh(null)
 
 
 func _drop_modifiers(stat: Stat, source: StringName) -> void:
@@ -201,7 +204,7 @@ func _add_stat(definition: StatDefinition, starting_values: Dictionary[StringNam
 
 
 # Recalculates everything first and emits signals last, so listeners never see
-# a half-updated character.
+# a half-updated character. A null cause means that a save was loaded.
 func _refresh(cause: StatChangeCause) -> void:
 	var previous_values := get_snapshot()
 	_outdated.assign(_stats)

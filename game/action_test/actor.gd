@@ -4,6 +4,8 @@ extends Area2D
 
 signal defeated
 
+const _DEFEATED_ALPHA := 0.25
+
 @export var data: CharacterData
 @export var color := Color.WHITE
 
@@ -31,6 +33,17 @@ func set_targeted(is_targeted: bool) -> void:
 	_marker.visible = is_targeted
 
 
+func is_defeated() -> bool:
+	return stats.get_value(Stats.HEALTH) <= 0.0
+
+
+# The stats are already restored. Being defeated follows from them, so nothing is read here.
+func load_state(_state: Dictionary) -> void:
+	if is_defeated():
+		monitorable = false
+		modulate.a = _DEFEATED_ALPHA
+
+
 func _update_health_bar() -> void:
 	var health := stats.get_value(Stats.HEALTH)
 	var max_health := stats.get_value(Stats.MAX_HEALTH)
@@ -50,5 +63,5 @@ func _on_health_reduced(_amount: float, cause: StatChangeCause) -> void:
 func _on_health_depleted() -> void:
 	set_deferred(&"monitorable", false)
 	set_targeted(false)
-	create_tween().tween_property(self, ^"modulate:a", 0.25, 0.4)
+	create_tween().tween_property(self, ^"modulate:a", _DEFEATED_ALPHA, 0.4)
 	defeated.emit()

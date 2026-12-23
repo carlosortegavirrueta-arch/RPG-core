@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/main_menu/main_menu.gd" id="1"]
 [ext_resource type="Resource" uid="uid://cklwyby0auym" path="res://core/scene_manager/transitions/wipe.tres" id="2"]
+[ext_resource type="PackedScene" uid="uid://c5l0tsm3nus4v" path="res://game/save_menu/save_slots_menu.tscn" id="3"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -57,9 +58,19 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Stats and actions test"
 
+[node name="LoadButton" type="Button" parent="Center/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Load game"
+
 [node name="QuitButton" type="Button" parent="Center/Menu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Quit"
+
+[node name="SaveSlotsMenu" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
