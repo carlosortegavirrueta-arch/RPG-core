@@ -75,8 +75,9 @@ func set_base(id: StringName, value: float) -> void:
 	_refresh(StatChangeCause.new())
 
 
-## Adds to a current stat, or subtracts if [param amount] is negative.
-## Returns the change that fit within the limits.
+## Adds to a current stat, or subtracts if [param amount] is negative. The stat's
+## [member StatDefinition.change_rule] decides how much of it gets through.
+## Returns the change that was applied, within the limits.
 func change(id: StringName, amount: float, cause: StatChangeCause = null) -> float:
 	var stat := get_stat(id)
 	if stat == null:
@@ -84,10 +85,17 @@ func change(id: StringName, amount: float, cause: StatChangeCause = null) -> flo
 	if stat.definition.kind != StatDefinition.Kind.CURRENT:
 		push_error("'%s' is not a current stat. Use set_base() or add_modifier()." % id)
 		return 0.0
+	if cause == null:
+		cause = StatChangeCause.new()
+	var rule := stat.definition.change_rule
+	if rule and amount < 0.0:
+		amount = -maxf(rule.get_loss(-amount, self, cause), 0.0)
+	elif rule and amount > 0.0:
+		amount = maxf(rule.get_gain(amount, self, cause), 0.0)
 	var previous := stat.value
 	stat._stored = clampf(previous + amount, stat.definition.min_value, _get_max(stat))
 	var applied := stat._stored - previous
-	_refresh(cause if cause else StatChangeCause.new())
+	_refresh(cause)
 	return applied
 
 
@@ -206,13 +214,16 @@ func _add_in_order(id: StringName, visiting: Array[StringName]) -> void:
 
 
 func _get_dependencies(definition: StatDefinition) -> Array[StringName]:
-	match definition.kind:
-		StatDefinition.Kind.CALCULATED:
-			return Formula.from_text(definition.formula).names
-		StatDefinition.Kind.CURRENT:
-			if definition.max_stat:
-				return [definition.max_stat.id]
-	return []
+	var ids: Array[StringName] = []
+	if definition.kind == StatDefinition.Kind.CALCULATED:
+		if definition.formula:
+			for needed in definition.formula.get_needed_stats():
+				ids.append(needed.id)
+		else:
+			push_error("The calculated stat '%s' has no formula." % definition.id)
+	elif definition.kind == StatDefinition.Kind.CURRENT and definition.max_stat:
+		ids.append(definition.max_stat.id)
+	return ids
 
 
 # Recalculates everything first and emits signals last, so listeners never see
@@ -256,15 +267,17 @@ func _calculate(stat: Stat) -> float:
 func _get_unmodified(stat: Stat) -> float:
 	if stat.definition.kind != StatDefinition.Kind.CALCULATED:
 		return stat._stored
-	return Formula.from_text(stat.definition.formula).evaluate(_get_value_or_zero)
+	var formula := stat.definition.formula
+	if formula == null:
+		return 0.0
+	# A missing stat was already reported when the sheet was created.
+	var values: Dictionary[StringName, float] = {}
+	for needed in formula.get_needed_stats():
+		values[needed.id] = _stats[needed.id].value if _stats.has(needed.id) else 0.0
+	return formula.calculate(values)
 
 
 func _get_max(stat: Stat) -> float:
 	var max_stat := stat.definition.max_stat
 	return _stats[max_stat.id].value if max_stat and _stats.has(max_stat.id) \
 			else stat.definition.max_value
-
-
-# A missing stat was already reported when the sheet was created.
-func _get_value_or_zero(id: StringName) -> float:
-	return _stats[id].value if _stats.has(id) else 0.0

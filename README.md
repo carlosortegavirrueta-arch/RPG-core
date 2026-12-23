@@ -55,13 +55,32 @@ stats.remove_modifiers(&"war_cry")
 stats.get_stat(Stats.HEALTH).reduced.connect(_on_health_reduced)  # (amount, cause)
 ```
 
+### Formulas and rules
+
+Both are resources attached to the stat, so changing one changes it everywhere.
+
+- **`Formula`** on a calculated stat says where its value comes from. `attack_damage` uses a `SumFormula`: strength x 1 + weapon damage x 1.
+- **`Change Rule`** on a current stat decides how much of each change gets through. `health` uses a `DefenseRule`, which subtracts defense from hits. Every skill, trap or potion that changes health goes through it.
+
+To write your own, extend `StatFormula` or `StatRule` in `game/` and choose it in the stat's Inspector:
+
+```gdscript
+class_name ArmorRule
+extends StatRule
+
+func get_loss(amount: float, stats: StatSheet, cause: StatChangeCause) -> float:
+	if not cause.is_hit:
+		return amount
+	return amount * 100.0 / (100.0 + stats.get_value(Stats.DEFENSE))
+```
+
 Raising max health leaves current health unchanged. To raise both, set `When Max Rises` in `game/stats/health.tres`.
 
 Call `stats.advance()` to let time pass for regeneration: with `delta` every frame in real time, or with 1 each turn.
 
 ## Skills and actions
 
-A `Skill` is a resource with costs and a list of effects. Effect amounts are formulas, such as `attacker.attack_damage * 1.5 - target.defense`. Extend `SkillEffect` to create new kinds.
+A `Skill` is a resource with costs and a list of effects. An effect only holds the skill's own numbers, such as 1.5 x attack damage. The target's stat decides the rest with its rule. Extend `SkillEffect` to create new kinds.
 
 Using a skill creates an `Action`, which has three steps:
 
