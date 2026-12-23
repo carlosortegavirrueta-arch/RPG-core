@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://blfso3b3xelgm"]
+
+[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="1_8qv3w"]
+[ext_resource type="Resource" uid="uid://dv5ywt2xreej7" path="res://game/stats/stamina.tres" id="2_5qffp"]
+[ext_resource type="Script" path="res://core/actions/effects/skill_effect.gd" id="3_s06st"]
+[ext_resource type="Script" path="res://core/actions/effects/change_stat_effect.gd" id="4_ghqry"]
+[ext_resource type="Resource" uid="uid://ddhdwvqu0ie87" path="res://game/stats/health.tres" id="5_th1j8"]
+[ext_resource type="Script" path="res://core/actions/skill.gd" id="6_26hkv"]
+
+[sub_resource type="Resource" id="Resource_rc4j7"]
+script = ExtResource("4_ghqry")
+stat = ExtResource("5_th1j8")
+amount = "attacker.attack_damage - target.defense"
+minimum = 1.0
+
+[resource]
+script = ExtResource("6_26hkv")
+display_name = "Strike"
+costs = Dictionary[ExtResource("1_8qv3w"), float]({
+ExtResource("2_5qffp"): 10.0
+})
+effects = Array[ExtResource("3_s06st")]([SubResource("Resource_rc4j7")])

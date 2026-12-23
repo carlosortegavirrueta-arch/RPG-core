@@ -1,0 +1,158 @@
+[gd_scene format=3 uid="uid://cyxol7rg3tktu"]
+
+[ext_resource type="Script" path="res://game/action_test/action_test.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://ddsy4eyqu16u7" path="res://game/action_test/actor.tscn" id="2"]
+[ext_resource type="Resource" uid="uid://bjgtoud4stimq" path="res://game/action_test/characters/hero.tres" id="3"]
+[ext_resource type="Resource" uid="uid://coj2bkebisgke" path="res://game/action_test/characters/enemy.tres" id="4"]
+[ext_resource type="Resource" uid="uid://cohx1blxqi6pj" path="res://game/action_test/characters/crate.tres" id="5"]
+[ext_resource type="Resource" uid="uid://blfso3b3xelgm" path="res://game/action_test/skills/strike.tres" id="6"]
+[ext_resource type="Resource" uid="uid://rqpqx4plblew" path="res://game/action_test/skills/fireball.tres" id="7"]
+
+[node name="ActionTest" type="Node"]
+script = ExtResource("1")
+exit_scene = "res://game/main_menu/main_menu.tscn"
+strike = ExtResource("6")
+fireball = ExtResource("7")
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Background" type="ColorRect" parent="BackgroundLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.13, 0.17, 0.18, 1)
+
+[node name="Hero" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+position = Vector2(400, 250)
+data = ExtResource("3")
+color = Color(0.3, 0.55, 0.95, 1)
+
+[node name="Enemy" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+position = Vector2(1080, 170)
+data = ExtResource("4")
+color = Color(0.85, 0.3, 0.35, 1)
+
+[node name="Crate" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+position = Vector2(1080, 400)
+data = ExtResource("5")
+color = Color(0.62, 0.43, 0.24, 1)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="StatsLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 300.0
+offset_bottom = 330.0
+theme_override_font_sizes/font_size = 18
+
+[node name="LogLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 480.0
+offset_top = 300.0
+offset_right = 900.0
+offset_bottom = 500.0
+theme_override_font_sizes/font_size = 18
+
+[node name="Controls" type="VBoxContainer" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -190.0
+offset_right = -32.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="Skills" type="HBoxContainer" parent="HUD/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StrikeButton" type="Button" parent="HUD/Controls/Skills"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Strike (10 stamina)"
+
+[node name="FireballButton" type="Button" parent="HUD/Controls/Skills"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Fireball (25 stamina)"
+
+[node name="EnemyButton" type="Button" parent="HUD/Controls/Skills"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Target the enemy"
+
+[node name="CrateButton" type="Button" parent="HUD/Controls/Skills"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Target the crate"
+
+[node name="Modifiers" type="HBoxContainer" parent="HUD/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StrengthToggle" type="CheckButton" parent="HUD/Controls/Modifiers"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Hero: strength x1.5"
+
+[node name="ShieldToggle" type="CheckButton" parent="HUD/Controls/Modifiers"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Enemy: defense +10"
+
+[node name="HealthToggle" type="CheckButton" parent="HUD/Controls/Modifiers"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Enemy: max health +20"
+
+[node name="Scene" type="HBoxContainer" parent="HUD/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ResetButton" type="Button" parent="HUD/Controls/Scene"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Reset"
+
+[node name="ExitButton" type="Button" parent="HUD/Controls/Scene"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Back to main menu"

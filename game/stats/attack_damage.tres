@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatDefinition" format=3 uid="uid://dcxtd8u4y1755"]
+
+[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="1_dk3th"]
+
+[resource]
+script = ExtResource("1_dk3th")
+id = &"attack_damage"
+display_name = "Attack damage"
+kind = 1
+formula = "strength + weapon_damage"

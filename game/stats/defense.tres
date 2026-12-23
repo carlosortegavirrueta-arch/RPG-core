@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="StatDefinition" format=3 uid="uid://cf6i14xaguxuf"]
+
+[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="1_3y6n8"]
+
+[resource]
+script = ExtResource("1_3y6n8")
+id = &"defense"
+display_name = "Defense"

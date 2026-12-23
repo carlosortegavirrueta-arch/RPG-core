@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://rqpqx4plblew"]
+
+[ext_resource type="Script" path="res://core/stats/stat_definition.gd" id="1_8vnbd"]
+[ext_resource type="Resource" uid="uid://dv5ywt2xreej7" path="res://game/stats/stamina.tres" id="2_64pxt"]
+[ext_resource type="PackedScene" uid="uid://d06rblgsmc1s1" path="res://game/action_test/fireball.tscn" id="3_keg2j"]
+[ext_resource type="Script" path="res://core/actions/effects/skill_effect.gd" id="4_i8n5g"]
+[ext_resource type="Script" path="res://core/actions/effects/change_stat_effect.gd" id="5_5hlfd"]
+[ext_resource type="Resource" uid="uid://ddhdwvqu0ie87" path="res://game/stats/health.tres" id="6_7adfo"]
+[ext_resource type="Script" path="res://core/actions/skill.gd" id="7_uqwry"]
+
+[sub_resource type="Resource" id="Resource_6i1f7"]
+script = ExtResource("5_5hlfd")
+stat = ExtResource("6_7adfo")
+amount = "attacker.attack_damage * 1.5 - target.defense"
+minimum = 1.0
+
+[resource]
+script = ExtResource("7_uqwry")
+display_name = "Fireball"
+costs = Dictionary[ExtResource("1_8vnbd"), float]({
+ExtResource("2_64pxt"): 25.0
+})
+effects = Array[ExtResource("4_i8n5g")]([SubResource("Resource_6i1f7")])
+delivery = ExtResource("3_keg2j")
